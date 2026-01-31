@@ -9,7 +9,11 @@ import { Plus, FolderKanban, CheckCircle, Clock, Users } from 'lucide-react';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { workspace } = useApp();
+  const { workspace, isLoading } = useApp();
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-screen bg-[#f8f9fa]">Loading...</div>;
+  }
 
   if (!workspace) {
     navigate('/create-workspace');
@@ -37,10 +41,10 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="flex h-screen bg-[#f8f9fa]">
       <Sidebar workspaceName={workspace.name} />
-      
+
       <div className="flex-1 flex flex-col overflow-hidden">
         <Navbar />
-        
+
         <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
@@ -81,7 +85,7 @@ export const Dashboard: React.FC = () => {
                       View All
                     </Button>
                   </div>
-                  
+
                   {workspace.projects.length > 0 ? (
                     <div className="space-y-4">
                       {workspace.projects.slice(0, 3).map(project => (
@@ -97,19 +101,18 @@ export const Dashboard: React.FC = () => {
                             </span>
                           </div>
                           <p className="text-sm text-[#6c757d] mb-3">{project.description}</p>
-                          
+
                           <div className="flex items-center gap-2">
                             <div className="flex-1 bg-[#dee2e6] rounded-full h-2">
                               <div
                                 className="bg-[#343a40] h-2 rounded-full"
                                 style={{
-                                  width: `${
-                                    project.tasks.length > 0
+                                  width: `${project.tasks.length > 0
                                       ? (project.tasks.filter(t => t.status === 'Done').length /
-                                          project.tasks.length) *
-                                        100
+                                        project.tasks.length) *
+                                      100
                                       : 0
-                                  }%`,
+                                    }%`,
                                 }}
                               />
                             </div>

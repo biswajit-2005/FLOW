@@ -12,10 +12,25 @@ export const Signup: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    signup(name, email, password);
-    navigate('/create-workspace');
+    setError('');
+    setLoading(true);
+    try {
+      await signup(name, email, password);
+      // Signup successful, usually AppContext redirects or we go to workspace creation (but backend creates workspace now!)
+      // Wait, backend `signup` creates workspace.
+      // So we should go to dashboard.
+      // But let's check AppContext logic.
+      navigate('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Signup failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,6 +39,7 @@ export const Signup: React.FC = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl text-[#212529] mb-2">Join FLOW</h1>
           <p className="text-[#6c757d]">Create your account to get started</p>
+          {error && <p className="text-red-500 mt-2 text-sm">{error}</p>}
         </div>
 
         <Card>

@@ -18,6 +18,16 @@ router.get("/", protect, async (req, res) => {
   res.json(workspace);
 });
 
+router.put("/", protect, isAdmin, async (req, res) => {
+  const { name } = req.body;
+  const workspace = await Workspace.findByIdAndUpdate(
+    req.user.workspaceId,
+    { name },
+    { new: true }
+  );
+  res.json(workspace);
+});
+
 router.post("/invite", protect, isAdmin, async (req, res) => {
   const { email, role } = req.body;
 

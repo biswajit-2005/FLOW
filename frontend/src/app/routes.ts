@@ -40,6 +40,10 @@ export const router = createBrowserRouter([
     Component: TaskBoard,
   },
   {
+    path: '/workspace/projects/:projectId/tasks',
+    Component: TaskBoard,
+  },
+  {
     path: '/invite-members',
     Component: InviteMembers,
   },

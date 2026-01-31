@@ -11,10 +11,24 @@ export const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(email, password);
-    navigate('/create-workspace');
+    setError('');
+    setLoading(true);
+    try {
+      await login(email, password);
+      // Login successful, navigation happens or user is redirected
+      // But explicit navigation is safer.
+      // Usually, if login succeeds, we want to go to dashboard.
+      navigate('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Login failed. Please checks your credentials.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -23,6 +37,7 @@ export const Login: React.FC = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl text-[#212529] mb-2">Welcome back to FLOW</h1>
           <p className="text-[#6c757d]">Login to your account</p>
+          {error && <p className="text-red-500 mt-2 text-sm">{error}</p>}
         </div>
 
         <Card>

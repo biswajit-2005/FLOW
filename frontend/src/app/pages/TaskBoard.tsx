@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Sidebar } from '@/app/components/Sidebar';
 import { Navbar } from '@/app/components/Navbar';
 import { Card } from '@/app/components/Card';
@@ -26,9 +26,8 @@ const TaskCard: React.FC<{
   return (
     <div
       ref={drag}
-      className={`bg-white p-4 rounded-lg border border-[#dee2e6] shadow-sm hover:shadow-md transition-all cursor-move ${
-        isDragging ? 'opacity-50' : ''
-      }`}
+      className={`bg-white p-4 rounded-lg border border-[#dee2e6] shadow-sm hover:shadow-md transition-all cursor-move ${isDragging ? 'opacity-50' : ''
+        }`}
     >
       <h4 className="text-[#212529] mb-2">{task.title}</h4>
       {task.assignedTo && (
@@ -63,9 +62,8 @@ const Column: React.FC<{
   return (
     <div
       ref={drop}
-      className={`flex-1 bg-[#f8f9fa] rounded-xl p-4 min-h-[500px] border-t-4 ${
-        statusColors[status]
-      } ${isOver ? 'bg-[#e9ecef]' : ''}`}
+      className={`flex-1 bg-[#f8f9fa] rounded-xl p-4 min-h-[500px] border-t-4 ${statusColors[status]
+        } ${isOver ? 'bg-[#e9ecef]' : ''}`}
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-[#212529]">{status}</h3>
@@ -84,17 +82,24 @@ const Column: React.FC<{
 
 export const TaskBoard: React.FC = () => {
   const navigate = useNavigate();
-  const { workspace, addTask, updateTaskStatus } = useApp();
+  const { projectId } = useParams();
+  const { workspace, addTask, updateTaskStatus, isLoading } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
   const [assignedTo, setAssignedTo] = useState('');
+
+  if (isLoading) {
+    return <div className="p-8">Loading...</div>;
+  }
 
   if (!workspace || workspace.projects.length === 0) {
     navigate('/projects');
     return null;
   }
 
-  const currentProject = workspace.projects[0];
+  const currentProject = projectId
+    ? workspace.projects.find(p => p.id === projectId) || workspace.projects[0]
+    : workspace.projects[0];
 
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,10 +128,10 @@ export const TaskBoard: React.FC = () => {
     <DndProvider backend={HTML5Backend}>
       <div className="flex h-screen bg-[#f8f9fa]">
         <Sidebar workspaceName={workspace.name} />
-        
+
         <div className="flex-1 flex flex-col overflow-hidden">
           <Navbar />
-          
+
           <main className="flex-1 overflow-y-auto p-8">
             <div className="max-w-7xl mx-auto">
               <div className="flex items-center justify-between mb-8">

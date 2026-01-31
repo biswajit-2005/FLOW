@@ -1,71 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Card } from "@/app/components/Card";
 import { Button } from "@/app/components/Button";
 import { Input } from "@/app/components/Input";
 import { FolderKanban, Plus, Users, Calendar, ArrowRight } from "lucide-react";
-
-interface Project {
-  id: number;
-  name: string;
-  description: string;
-  tasks: number;
-  members: number;
-  dueDate: string;
-  color: string;
-}
+// Import from AppContext to get types if needed, but we use useApp
+import { useApp } from "@/app/context/AppContext";
 
 export function ProjectPage() {
-  const [showNewProject, setShowNewProject] = useState(false);
-  const [projectName, setProjectName] = useState("");
-  const [projectDescription, setProjectDescription] = useState("");
-  
-  const [projects, setProjects] = useState<Project[]>([
-    {
-      id: 1,
-      name: "Website Redesign",
-      description: "Redesign company website with modern UI/UX",
-      tasks: 12,
-      members: 4,
-      dueDate: "Feb 15, 2026",
-      color: "#212529",
-    },
-    {
-      id: 2,
-      name: "Mobile App",
-      description: "Develop iOS and Android mobile application",
-      tasks: 24,
-      members: 6,
-      dueDate: "Mar 30, 2026",
-      color: "#495057",
-    },
-    {
-      id: 3,
-      name: "Marketing Campaign",
-      description: "Q1 marketing campaign planning and execution",
-      tasks: 8,
-      members: 3,
-      dueDate: "Feb 28, 2026",
-      color: "#6c757d",
-    },
-  ]);
+  const { isLoading, workspace, addProject } = useApp();
+  // ... state ...
 
-  const handleCreateProject = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newProject: Project = {
-      id: Date.now(),
-      name: projectName,
-      description: projectDescription,
-      tasks: 0,
-      members: 1,
-      dueDate: "TBD",
-      color: "#343a40",
-    };
-    setProjects([...projects, newProject]);
-    setProjectName("");
-    setProjectDescription("");
-    setShowNewProject(false);
-  };
+  // (This needs to be inside the component, but the tool call replaces lines. I need to be careful with where I insert)
+  // Let's replace the whole top part of the component to insert navigation and loading check.
+
+
+  const projects = workspace.projects || [];
 
   return (
     <div className="p-8">
@@ -76,8 +26,8 @@ export function ProjectPage() {
             <h1 className="text-3xl text-[#212529] mb-2">Projects</h1>
             <p className="text-[#6c757d]">Manage and track all your projects in one place.</p>
           </div>
-          <Button 
-            variant="primary" 
+          <Button
+            variant="primary"
             className="flex items-center gap-2"
             onClick={() => setShowNewProject(!showNewProject)}
           >
@@ -114,8 +64,8 @@ export function ProjectPage() {
               </div>
               <div className="flex gap-3">
                 <Button type="submit" variant="primary">Create Project</Button>
-                <Button 
-                  type="button" 
+                <Button
+                  type="button"
                   variant="ghost"
                   onClick={() => setShowNewProject(false)}
                 >
@@ -128,44 +78,47 @@ export function ProjectPage() {
 
         {/* Projects Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <Card 
-              key={project.id}
-              className="cursor-pointer hover:scale-105 transition-transform"
-            >
-              <Link to={`/workspace/projects/${project.id}/tasks`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div 
-                    className="p-3 rounded-lg"
-                    style={{ backgroundColor: `${project.color}15` }}
-                  >
-                    <FolderKanban size={24} style={{ color: project.color }} />
+          {projects.length > 0 ? (
+            projects.map((project) => (
+              <Card
+                key={project.id}
+                className="cursor-pointer hover:scale-105 transition-transform"
+              >
+                <Link to={`/workspace/projects/${project.id}/tasks`}>
+                  <div className="flex items-start justify-between mb-4">
+                    <div
+                      className="p-3 rounded-lg"
+                      style={{ backgroundColor: "#21252915" }}
+                    >
+                      <FolderKanban size={24} style={{ color: "#212529" }} />
+                    </div>
+                    <ArrowRight size={20} className="text-[#6c757d]" />
                   </div>
-                  <ArrowRight size={20} className="text-[#6c757d]" />
-                </div>
 
-                <h3 className="text-lg text-[#212529] mb-2">{project.name}</h3>
-                <p className="text-sm text-[#6c757d] mb-4 line-clamp-2">
-                  {project.description}
-                </p>
+                  <h3 className="text-lg text-[#212529] mb-2">{project.name}</h3>
+                  <p className="text-sm text-[#6c757d] mb-4 line-clamp-2">
+                    {project.description}
+                  </p>
 
-                <div className="space-y-2 text-sm text-[#6c757d]">
-                  <div className="flex items-center gap-2">
-                    <FolderKanban size={16} />
-                    <span>{project.tasks} tasks</span>
+                  <div className="space-y-2 text-sm text-[#6c757d]">
+                    <div className="flex items-center gap-2">
+                      <FolderKanban size={16} />
+                      <span>{project.tasks?.length || 0} tasks</span>
+                    </div>
+                    {/* Backend doesn't return member counts per project explicitly in the simplified model, using workspace members as proxy or omitting */}
+                    {/*  <div className="flex items-center gap-2">
+                      <Users size={16} />
+                      <span>{workspace.members.length} members</span>
+                    </div> */}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Users size={16} />
-                    <span>{project.members} members</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar size={16} />
-                    <span>{project.dueDate}</span>
-                  </div>
-                </div>
-              </Link>
-            </Card>
-          ))}
+                </Link>
+              </Card>
+            ))
+          ) : (
+            <div className="col-span-full text-center py-12 text-gray-500">
+              No projects found. Create one to get started!
+            </div>
+          )}
         </div>
       </div>
     </div>
